@@ -12,6 +12,14 @@ function assertf(condition, format, ...)
     end
 end
 
+-- Return the typename of a value, i.e. its metatable's __name field
+local function typename(value)
+    if type(value) == 'table' then
+        local metatable = getmetatable(value);
+        return metatable and metatable.__name;
+    end
+end
+
 -- Default action calling through to `build()`.
 function default()
     return build();
@@ -401,13 +409,6 @@ end
 -- Recursively walk the tables passed in *dependencies* until reaching targets
 -- or non-table values (e.g. strings) that are yielded back to the caller.
 function walk_tables(dependencies)
-    local function typename(value)
-        if type(value) == 'table' then
-            local metatable = getmetatable(value);
-            return metatable and metatable.__name;
-        end
-    end
-
     local index = 1;
     local function walk(values)
         for _, value in ipairs(values) do
@@ -463,7 +464,7 @@ function merge(destination, source)
     local destination = destination or {};
     for key, value in pairs(source) do
         if type(key) == 'string' then
-            if type(value) == 'table' then
+            if type(value) == 'table' and typename(value) ~= 'forge.Target' then
                 local values = destination[key] or {};
                 for _, other_value in ipairs(value) do
                     table.insert(values, other_value);
